@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>时光邮局 · Time Post Office</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#f7ead2,#efd9b4);color:#4a3421;min-height:100vh}
+.wrap{max-width:520px;margin:0 auto;padding:18px 16px 32px}
+h1{margin:4px 0 2px;font-size:34px;letter-spacing:2px}.sub{opacity:.75;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stat{background:#fff8ea;border:2px solid #d9b77c;border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px}.stat span{font-size:12px;opacity:.7}
+.letter{background:#fffdf4;border:2px solid #c9a35f;border-radius:18px;padding:22px 18px;text-align:center;box-shadow:0 8px 24px rgba(90,60,20,.18);position:relative;overflow:hidden}
+.stamp{position:absolute;right:14px;top:14px;width:58px;height:68px;border:3px dashed #fff;border-radius:6px;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;transform:rotate(6deg)}
+.env{font-size:72px;line-height:1.1}.addr{font-size:20px;font-weight:700;margin:8px 40px 4px 0}.hint{opacity:.7}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+button{font:inherit;border:0;border-radius:14px;padding:16px 10px;font-weight:700;cursor:pointer;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+button:active{transform:translateY(2px);box-shadow:none}
+.b1920{background:#8a5a44}.b1960{background:#b3543f}.b1990{background:#3f7d8c}.bfuture{background:#6b5ca5}
+.msg{min-height:28px;text-align:center;font-weight:700}
+.shop{display:grid;gap:8px}.shop button{background:#fff8ea;color:#4a3421;border:2px solid #d9b77c;text-align:left;display:flex;justify-content:space-between;box-shadow:none}
+.shop button:disabled{opacity:.45}
+.mystery{display:none;background:#4a3421;color:#ffe9b8;border-radius:16px;padding:16px;text-align:center;margin:12px 0}
+.mystery button{background:#e9b44c;color:#4a3421;width:100%}
+.collection{font-size:13px;background:rgba(255,248,234,.8);border-radius:12px;padding:10px;margin-top:12px;line-height:1.7}
+.pop{animation:pop .25s}@keyframes pop{50%{transform:scale(1.04) rotate(-1deg)}}
+</style></head><body><div class="wrap">
+<h1>📮 时光邮局</h1><div class="sub">分拣来自不同年代的信 · 拆开封存的秘密 · 把邮局越开越大</div>
+<div class="stats">
+<div class="stat"><b id="stamps">0</b><span>邮票</span></div>
+<div class="stat"><b id="combo">×1</b><span>连对</span></div>
+<div class="stat"><b id="perSec">0/s</b><span>自动分拣</span></div>
+</div>
+<div class="letter" id="letterCard">
+<div class="stamp" id="stamp">1920</div><div class="env">✉️</div>
+<div class="addr" id="addr">寄往：老上海弄堂</div><div class="hint" id="hint">看邮票年代，把信放进正确的邮筒</div>
+</div>
+<div class="bins">
+<button class="b1920" onclick="sort('1920')">🏮 1920s</button>
+<button class="b1960" onclick="sort('1960')">📻 1960s</button>
+<button class="b1990" onclick="sort('1990')">📟 1990s</button>
+<button class="bfuture" onclick="sort('future')">🚀 未来</button>
+</div>
+<div class="msg" id="msg">开始分拣吧，第一封信已经到了。</div>
+<div class="mystery" id="mystery"><div style="font-size:40px">🔒✉️</div><p>发现一封没有年代的密信……<br>里面会是什么？</p><button onclick="openMystery()">拆开看看</button></div>
+<h3>升级邮局</h3><div class="shop" id="shop"></div>
+<div class="collection"><b>收藏册</b><div id="collection">还没有拆到故事碎片。</div></div>
+</div>
+<script>
+const ERAS={
+ '1920':{color:'#8a5a44',places:['老上海弄堂','北平胡同','广州骑楼','苏州河边']},
+ '1960':{color:'#b3543f',places:['红砖工厂宿舍','乡村小学','火车站广播室','供销社柜台']},
+ '1990':{color:'#3f7d8c',places:['音像店','IC卡电话亭','街机厅','网吧3号机']},
+ 'future':{color:'#6b5ca5',places:['月球中转站','海底城市','火星温室','2035年的你']}
+};
+const STORIES=['“妈妈，我考上大学了，火车票已经买好。”','一张褪色的全家福，背面写着：明年还来这里。','“对不起，那天我其实在车站等了你很久。”','一颗压扁的糖纸，甜味好像还在。','“等我回来，我们一起开一家小店。”','一张手绘地图，终点画着一棵大树。','“生日快乐！这封信迟到了三十年。”','一片银杏叶，夹在信纸中间。'];
+let s=JSON.parse(localStorage.getItem('timePost')||'null')||{stamps:0,combo:0,per:1,auto:0,mysteryChance:.12,sorted:0,collection:[],levels:{hands:0,auto:0,bag:0,lens:0}};
+let current=null,mysteryReady=false;
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem('timePost',JSON.stringify(s))}
+function beep(f=660){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.08,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.15);o.start();o.stop(a.currentTime+.15)}catch(e){}}
+function newLetter(){const keys=Object.keys(ERAS);current=keys[Math.floor(Math.random()*keys.length)];
+ $('stamp').textContent=current==='future'?'未来':current;$('stamp').style.background=ERAS[current].color;
+ const p=ERAS[current].places;$('addr').textContent='寄往：'+p[Math.floor(Math.random()*p.length)];
+ $('letterCard').classList.remove('pop');void $('letterCard').offsetWidth;$('letterCard').classList.add('pop');}
+function sort(era){if(era===current){s.combo++;const gain=Math.round(s.per*(1+Math.min(s.combo,20)*.1));s.stamps+=gain;s.sorted++;
+ $('msg').textContent=`✅ 分对了！+${gain} 邮票`;beep(700+s.combo*20);navigator.vibrate&&navigator.vibrate(15);
+ if(!mysteryReady&&Math.random()<s.mysteryChance){mysteryReady=true;$('mystery').style.display='block';$('msg').textContent='🔒 咦？这封信没有年代……';}
+ }else{s.combo=0;$('msg').textContent='❌ 放错邮筒了，连对清零。看邮票！';beep(220);navigator.vibrate&&navigator.vibrate([40,40,40]);}
+ newLetter();render();}
+function openMystery(){mysteryReady=false;$('mystery').style.display='none';
+ const story=STORIES[Math.floor(Math.random()*STORIES.length)];const bonus=25+Math.floor(Math.random()*75);
+ s.stamps+=bonus;if(!s.collection.includes(story))s.collection.push(story);
+ $('msg').textContent=`💌 ${story} （+${bonus} 邮票）`;beep(980);navigator.vibrate&&navigator.vibrate(60);render();}
+const UPGRADES=[
+ {id:'hands',name:'✋ 更快的手',desc:'每封信 +1 邮票',base:20,apply:()=>s.per++},
+ {id:'auto',name:'🤖 自动分拣机',desc:'每秒 +1 邮票',base:60,apply:()=>s.auto++},
+ {id:'bag',name:'🎒 大邮包',desc:'连对奖励更丰厚',base:120,apply:()=>s.per+=2},
+ {id:'lens',name:'🔍 放大镜',desc:'更容易发现密信',base:150,apply:()=>s.mysteryChance=Math.min(.4,s.mysteryChance+.04)},
+];
+function cost(u){return Math.round(u.base*Math.pow(1.65,s.levels[u.id]))}
+function buy(id){const u=UPGRADES.find(x=>x.id===id),c=cost(u);if(s.stamps<c)return;s.stamps-=c;s.levels[id]++;u.apply();beep(880);render();}
+function render(){$('stamps').textContent=Math.floor(s.stamps);$('combo').textContent='×'+(1+Math.min(s.combo,20)*.1).toFixed(1);
+ $('perSec').textContent=s.auto+'/s';
+ $('shop').innerHTML=UPGRADES.map(u=>`<button ${s.stamps<cost(u)?'disabled':''} onclick="buy('${u.id}')"><span>${u.name} Lv.${s.levels[u.id]}<br><small>${u.desc}</small></span><span>🎟️ ${cost(u)}</span></button>`).join('');
+ $('collection').innerHTML=s.collection.length?s.collection.map(x=>'💌 '+x).join('<br>'):'还没有拆到故事碎片。';save();}
+setInterval(()=>{if(s.auto){s.stamps+=s.auto;render()}},1000);
+newLetter();render();
+</script></body></html>

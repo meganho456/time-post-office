@@ -1,5 +1,7 @@
 # 时光邮局 · Time Post Office
 
+▶ **Play now:** https://meganho456.github.io/time-post-office/
+
 A cozy incremental sorting game: sort letters from the 1920s, 1960s, 1990s and the future, earn stamps, upgrade your post office, and occasionally discover a sealed letter with no date — open it to collect a story fragment.
 
 **Core loop (30 seconds):** sort correctly → combo grows → earn stamps → buy upgrades (faster hands, auto-sorter, bigger bag, magnifier) → sort faster → find rarer sealed letters.

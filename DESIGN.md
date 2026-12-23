@@ -40,3 +40,6 @@ Evon's playtest verdict: guessing the era from clues is more fun than matching a
 - Hints as upgrades/ads: "Ask Grandma" removes one wrong era (10 stamps in prototype; rewarded-ad slot on WeChat).
 - Daily World Letter: one shared clue/day for family score comparison in WeChat.
 - Fact pipeline: every clue carries era + place + year in its explanation; AI drafts, human verifies year/place/source before shipping. Avoid disputed politics.
+
+## v0.3 — clue bank at 200 (Dec 23, 2026)
+Merged three drafted batches (1920s/60s world; 1990s world + China; future + place-names + food/sport/music/transport) with the original 31. Eight semantic duplicates removed and replaced. Final: 200 clues (1920s 51, 1960s 54, 1990s 62, Future 33) in `clues.json` with cat/d fields. Before WeChat submission, filter the bank for that market (pure-Chinese UI pack) and re-verify every clue's year/place against a source list.

@@ -25,3 +25,6 @@ See `DESIGN.md` for concepts considered, economy math, and monetization.
 
 ## v0.2 — guessing + world
 Playtest change: the stamp year is now smudged out. Read each letter's clue — a tomb in Egypt, a Tamagotchi in Japan, 粮票 in China — guess the era (1920s / 1960s / 1990s / Future), learn the fact, and collect passport stamps for places you get right. "Ask Grandma" removes one wrong era for 10 stamps.
+
+## v0.3 — 200-clue bank
+The clue bank (`clues.json`, embedded in `index.html`) now holds 200 clues: 51× 1920s, 54× 1960s, 62× 1990s, 33× Future — world + China, across history, geography (including place-name changes), culture, science and daily life, each with category and difficulty. Facts were drafted in batches and spot-verified (rename years, launch years) before merging; duplicates removed.

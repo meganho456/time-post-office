@@ -1,89 +1,127 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>时光邮局 · Time Post Office</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#f7ead2,#efd9b4);color:#4a3421;min-height:100vh}
 .wrap{max-width:520px;margin:0 auto;padding:18px 16px 32px}
-h1{margin:4px 0 2px;font-size:34px;letter-spacing:2px}.sub{opacity:.75;margin-bottom:14px}
+h1{margin:4px 0 2px;font-size:30px}.sub{opacity:.75;margin-bottom:12px;font-size:14px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
 .stat{background:#fff8ea;border:2px solid #d9b77c;border-radius:14px;padding:10px;text-align:center}
-.stat b{display:block;font-size:22px}.stat span{font-size:12px;opacity:.7}
-.letter{background:#fffdf4;border:2px solid #c9a35f;border-radius:18px;padding:22px 18px;text-align:center;box-shadow:0 8px 24px rgba(90,60,20,.18);position:relative;overflow:hidden}
-.stamp{position:absolute;right:14px;top:14px;width:58px;height:68px;border:3px dashed #fff;border-radius:6px;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;transform:rotate(6deg)}
-.env{font-size:72px;line-height:1.1}.addr{font-size:20px;font-weight:700;margin:8px 40px 4px 0}.hint{opacity:.7}
+.stat b{display:block;font-size:21px}.stat span{font-size:11px;opacity:.7}
+.letter{background:#fffdf4;border:2px solid #c9a35f;border-radius:18px;padding:22px 18px;text-align:center;position:relative;box-shadow:0 8px 24px rgba(90,60,20,.18)}
+.stamp{position:absolute;right:14px;top:14px;width:56px;height:66px;border:3px dashed #c9a35f;border-radius:6px;font-size:28px;font-weight:700;display:flex;align-items:center;justify-content:center;transform:rotate(6deg);opacity:.75}
+.env{font-size:52px}.clue{font-size:20px;font-weight:700;line-height:1.55;margin:10px 46px 6px 0;min-height:92px}
+.from{opacity:.65;font-size:13px}
 .bins{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
 button{font:inherit;border:0;border-radius:14px;padding:16px 10px;font-weight:700;cursor:pointer;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.18)}
 button:active{transform:translateY(2px);box-shadow:none}
+button:disabled{opacity:.3;cursor:default}
 .b1920{background:#8a5a44}.b1960{background:#b3543f}.b1990{background:#3f7d8c}.bfuture{background:#6b5ca5}
-.msg{min-height:28px;text-align:center;font-weight:700}
+.msg{min-height:48px;text-align:center;font-weight:700;line-height:1.5}
+.hintbtn{width:100%;background:#e9b44c;color:#4a3421;margin:4px 0 12px}
 .shop{display:grid;gap:8px}.shop button{background:#fff8ea;color:#4a3421;border:2px solid #d9b77c;text-align:left;display:flex;justify-content:space-between;box-shadow:none}
 .shop button:disabled{opacity:.45}
 .mystery{display:none;background:#4a3421;color:#ffe9b8;border-radius:16px;padding:16px;text-align:center;margin:12px 0}
 .mystery button{background:#e9b44c;color:#4a3421;width:100%}
-.collection{font-size:13px;background:rgba(255,248,234,.8);border-radius:12px;padding:10px;margin-top:12px;line-height:1.7}
-.pop{animation:pop .25s}@keyframes pop{50%{transform:scale(1.04) rotate(-1deg)}}
+.passport{font-size:13px;background:rgba(255,248,234,.85);border-radius:12px;padding:10px;margin-top:12px;line-height:1.8}
 </style></head><body><div class="wrap">
-<h1>📮 时光邮局</h1><div class="sub">分拣来自不同年代的信 · 拆开封存的秘密 · 把邮局越开越大</div>
+<h1>📮 时光邮局 · Time Post Office</h1>
+<div class="sub">The year is smudged out. Read the clue, guess the era, collect passport stamps.<br>邮票年代被墨水糊住了——看线索，猜年代。</div>
 <div class="stats">
-<div class="stat"><b id="stamps">0</b><span>邮票</span></div>
-<div class="stat"><b id="combo">×1</b><span>连对</span></div>
-<div class="stat"><b id="perSec">0/s</b><span>自动分拣</span></div>
+<div class="stat"><b id="stamps">0</b><span>stamps 邮票</span></div>
+<div class="stat"><b id="combo">×1.0</b><span>streak 连对</span></div>
+<div class="stat"><b id="right">0/0</b><span>correct 猜对</span></div>
 </div>
-<div class="letter" id="letterCard">
-<div class="stamp" id="stamp">1920</div><div class="env">✉️</div>
-<div class="addr" id="addr">寄往：老上海弄堂</div><div class="hint" id="hint">看邮票年代，把信放进正确的邮筒</div>
+<div class="letter"><div class="stamp">?</div><div class="env">✉️</div>
+<div class="clue" id="clue"></div><div class="from">— from a letter, somewhere in the world</div></div>
+<div class="bins" id="bins">
+<button class="b1920" data-era="1920" onclick="sort('1920')">🎷 1920s</button>
+<button class="b1960" data-era="1960" onclick="sort('1960')">📺 1960s</button>
+<button class="b1990" data-era="1990" onclick="sort('1990')">💾 1990s</button>
+<button class="bfuture" data-era="future" onclick="sort('future')">🚀 Future 未来</button>
 </div>
-<div class="bins">
-<button class="b1920" onclick="sort('1920')">🏮 1920s</button>
-<button class="b1960" onclick="sort('1960')">📻 1960s</button>
-<button class="b1990" onclick="sort('1990')">📟 1990s</button>
-<button class="bfuture" onclick="sort('future')">🚀 未来</button>
-</div>
-<div class="msg" id="msg">开始分拣吧，第一封信已经到了。</div>
-<div class="mystery" id="mystery"><div style="font-size:40px">🔒✉️</div><p>发现一封没有年代的密信……<br>里面会是什么？</p><button onclick="openMystery()">拆开看看</button></div>
-<h3>升级邮局</h3><div class="shop" id="shop"></div>
-<div class="collection"><b>收藏册</b><div id="collection">还没有拆到故事碎片。</div></div>
+<button class="hintbtn" id="hintbtn" onclick="hint()">👵 Ask Grandma 问奶奶 — remove one wrong era (10 stamps)</button>
+<div class="msg" id="msg">First letter's in. Where — and when — is it from?</div>
+<div class="mystery" id="mystery"><div style="font-size:36px">🔒✉️</div><p>Streak reward: a sealed letter! 连对奖励：一封密信！</p><button onclick="openMystery()">Open it 拆开看看</button></div>
+<h3>Upgrade the post office 升级邮局</h3><div class="shop" id="shop"></div>
+<div class="passport"><b>🛂 Passport 护照</b><div id="passport">No stamps yet — guess correctly to collect places.</div></div>
 </div>
 <script>
-const ERAS={
- '1920':{color:'#8a5a44',places:['老上海弄堂','北平胡同','广州骑楼','苏州河边']},
- '1960':{color:'#b3543f',places:['红砖工厂宿舍','乡村小学','火车站广播室','供销社柜台']},
- '1990':{color:'#3f7d8c',places:['音像店','IC卡电话亭','街机厅','网吧3号机']},
- 'future':{color:'#6b5ca5',places:['月球中转站','海底城市','火星温室','2035年的你']}
-};
-const STORIES=['“妈妈，我考上大学了，火车票已经买好。”','一张褪色的全家福，背面写着：明年还来这里。','“对不起，那天我其实在车站等了你很久。”','一颗压扁的糖纸，甜味好像还在。','“等我回来，我们一起开一家小店。”','一张手绘地图，终点画着一棵大树。','“生日快乐！这封信迟到了三十年。”','一片银杏叶，夹在信纸中间。'];
-let s=JSON.parse(localStorage.getItem('timePost')||'null')||{stamps:0,combo:0,per:1,auto:0,mysteryChance:.12,sorted:0,collection:[],levels:{hands:0,auto:0,bag:0,lens:0}};
-let current=null,mysteryReady=false;
-const $=id=>document.getElementById(id);
-function save(){localStorage.setItem('timePost',JSON.stringify(s))}
-function beep(f=660){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.08,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.15);o.start();o.stop(a.currentTime+.15)}catch(e){}}
-function newLetter(){const keys=Object.keys(ERAS);current=keys[Math.floor(Math.random()*keys.length)];
- $('stamp').textContent=current==='future'?'未来':current;$('stamp').style.background=ERAS[current].color;
- const p=ERAS[current].places;$('addr').textContent='寄往：'+p[Math.floor(Math.random()*p.length)];
- $('letterCard').classList.remove('pop');void $('letterCard').offsetWidth;$('letterCard').classList.add('pop');}
-function sort(era){if(era===current){s.combo++;const gain=Math.round(s.per*(1+Math.min(s.combo,20)*.1));s.stamps+=gain;s.sorted++;
- $('msg').textContent=`✅ 分对了！+${gain} 邮票`;beep(700+s.combo*20);navigator.vibrate&&navigator.vibrate(15);
- if(!mysteryReady&&Math.random()<s.mysteryChance){mysteryReady=true;$('mystery').style.display='block';$('msg').textContent='🔒 咦？这封信没有年代……';}
- }else{s.combo=0;$('msg').textContent='❌ 放错邮筒了，连对清零。看邮票！';beep(220);navigator.vibrate&&navigator.vibrate([40,40,40]);}
- newLetter();render();}
-function openMystery(){mysteryReady=false;$('mystery').style.display='none';
- const story=STORIES[Math.floor(Math.random()*STORIES.length)];const bonus=25+Math.floor(Math.random()*75);
- s.stamps+=bonus;if(!s.collection.includes(story))s.collection.push(story);
- $('msg').textContent=`💌 ${story} （+${bonus} 邮票）`;beep(980);navigator.vibrate&&navigator.vibrate(60);render();}
-const UPGRADES=[
- {id:'hands',name:'✋ 更快的手',desc:'每封信 +1 邮票',base:20,apply:()=>s.per++},
- {id:'auto',name:'🤖 自动分拣机',desc:'每秒 +1 邮票',base:60,apply:()=>s.auto++},
- {id:'bag',name:'🎒 大邮包',desc:'连对奖励更丰厚',base:120,apply:()=>s.per+=2},
- {id:'lens',name:'🔍 放大镜',desc:'更容易发现密信',base:150,apply:()=>s.mysteryChance=Math.min(.4,s.mysteryChance+.04)},
+// Clue bank: every clue carries era + place + explanation (year).
+// AI drafts clues; a human verifies year/place/source before shipping — see DESIGN.md.
+const CLUES=[
+// World — 1920s
+{e:'1920',p:'🇪🇬 Egypt',t:'“They found a boy king’s tomb in the Valley of the Kings, full of gold!”',w:'Tutankhamun’s tomb was discovered in Egypt in 1922.'},
+{e:'1920',p:'🇫🇷 France',t:'“Paris is dancing to jazz every night — the whole city feels electric.”',w:'Jazz swept 1920s Paris.'},
+{e:'1920',p:'🇺🇸 USA',t:'“We slipped into a speakeasy — no alcohol allowed, officially.”',w:'US Prohibition ran 1920–1933.'},
+{e:'1920',p:'🇬🇧 UK',t:'“The BBC just started broadcasting radio from London!”',w:'BBC radio began in 1922.'},
+{e:'1920',p:'🇫🇷 France',t:'“Chamonix is hosting the first Winter Olympics.”',w:'The first Winter Olympics were in Chamonix, France, 1924.'},
+// World — 1960s
+{e:'1960',p:'🇺🇸 USA',t:'“We watched a man walk on the Moon on TV!”',w:'Apollo 11 landed on the Moon in 1969.'},
+{e:'1960',p:'🇯🇵 Japan',t:'“Tokyo’s Olympics opened, and the bullet train just launched.”',w:'Tokyo 1964 Olympics; the Shinkansen opened the same year.'},
+{e:'1960',p:'🇬🇧 UK',t:'“Beatlemania! Girls are screaming for four lads from Liverpool.”',w:'The Beatles conquered the 1960s from Liverpool.'},
+{e:'1960',p:'🇬🇧 UK',t:'“Carnaby Street is full of miniskirts.”',w:'The miniskirt defined 1960s London fashion.'},
+{e:'1960',p:'🇿🇦 South Africa',t:'“A doctor in Cape Town transplanted a human heart.”',w:'The first human heart transplant was in Cape Town, 1967.'},
+// World — 1990s
+{e:'1990',p:'🇯🇵 Japan',t:'“My Tamagotchi beeped in class again.”',w:'Tamagotchi launched in Japan in 1996.'},
+{e:'1990',p:'🇨🇭 Switzerland',t:'“CERN put the World Wide Web in the public domain.”',w:'CERN released the Web freely in 1993.'},
+{e:'1990',p:'🇺🇸 USA',t:'“Everyone is queuing to see Titanic — again.”',w:'Titanic the film sailed in 1997.'},
+{e:'1990',p:'🇬🇧🇫🇷 UK–France',t:'“We took a train under the sea from London to Paris!”',w:'The Channel Tunnel opened in 1994.'},
+{e:'1990',p:'🏴󠁧󠁢󠁳󠁣󠁴󠁿 Scotland',t:'“Scientists in Scotland cloned a sheep named Dolly.”',w:'Dolly the sheep was cloned in 1996.'},
+// China — 1920s / 1960s / 1990s
+{e:'1920',p:'🇨🇳 China',t:'“坐黄包车去看电影，票价两个银元。”',w:'黄包车+银元，是1920年代的日常。'},
+{e:'1920',p:'🇨🇳 China',t:'“家里新买了留声机，唱片转起来了。”',w:'留声机在1920年代走进上海人家。'},
+{e:'1920',p:'🇨🇳 China',t:'“她穿着新式旗袍去跳舞了。”',w:'改良旗袍流行于1920年代。'},
+{e:'1960',p:'🇨🇳 China',t:'“拿粮票去供销社换了二斤米。”',w:'粮票和供销社，是1960年代的标志。'},
+{e:'1960',p:'🇨🇳 China',t:'“半导体收音机里在播新闻。”',w:'半导体收音机是1960年代的稀罕物。'},
+{e:'1960',p:'🇨🇳 China',t:'“自行车票终于排到了！”',w:'买自行车要票，是1960年代的事。'},
+{e:'1990',p:'🇨🇳 China',t:'“有事呼我，BP机号码记好了。”',w:'BP机是1990年代的联系方式。'},
+{e:'1990',p:'🇨🇳 China',t:'“IC卡电话亭排了好长的队。”',w:'IC卡电话亭遍布1990年代街头。'},
+{e:'1990',p:'🇨🇳 China',t:'“周末去租录像带看。”',w:'录像带出租是1990年代的周末娱乐。'},
+{e:'1990',p:'🇨🇳 China',t:'“拨号上网的声音又响起来了。”',w:'拨号上网是1990年代末的记忆。'},
+// Future (fictional)
+{e:'future',p:'🔴 Mars',t:'“The Mars greenhouse tomatoes are ripe.”',w:'Mars farming — still future mail.'},
+{e:'future',p:'🌕 Moon',t:'“Lunar post office says your parcel arrives tomorrow.”',w:'Moon delivery belongs to the future.'},
+{e:'future',p:'🌆 Sky City',t:'“Flying taxis are stuck in cloud traffic again.”',w:'Cloud traffic jams are a future problem.'},
+{e:'future',p:'🧠 Mind Mail',t:'“Grandma sent this letter by brain interface.”',w:'Brain-interface mail is future tech.'},
+{e:'future',p:'🌊 Undersea',t:'“School is in the undersea city today — bring a wetsuit.”',w:'Undersea cities are future addresses.'},
+{e:'future',p:'🚀 未来',t:'“月球快递说包裹明天到。”',w:'月球快递——只能是未来。'}
 ];
-function cost(u){return Math.round(u.base*Math.pow(1.65,s.levels[u.id]))}
+const STORIES=['“妈妈，我考上大学了，火车票已经买好。”','“This letter took thirty years to reach you.”','一张褪色的全家福，背面写着：明年还来这里。','“等我回来，我们一起开一家小店。”','A pressed silver-fern leaf, still green.','一片银杏叶，夹在信纸中间。'];
+let s=JSON.parse(localStorage.getItem('timePost2')||'null')||{stamps:0,combo:0,right:0,total:0,per:2,auto:0,pass:[],levels:{hands:0,auto:0,bag:0}};
+let cur=null,last=-1,hinted=false;
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem('timePost2',JSON.stringify(s))}
+function beep(f){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.07,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.14);o.start();o.stop(a.currentTime+.14)}catch(e){}}
+function next(){let i;do{i=Math.floor(Math.random()*CLUES.length)}while(i===last);last=i;cur=CLUES[i];hinted=false;
+ $('clue').textContent=cur.t;
+ document.querySelectorAll('#bins button').forEach(b=>b.disabled=false);
+ $('hintbtn').disabled=s.stamps<10;}
+function sort(era){s.total++;
+ if(era===cur.e){s.combo++;s.right++;const gain=Math.round(s.per*(1+Math.min(s.combo,20)*.1));s.stamps+=gain;
+  if(!s.pass.includes(cur.p))s.pass.push(cur.p);
+  $('msg').textContent='✅ +'+gain+' · '+cur.p+' — '+cur.w;beep(700+s.combo*20);navigator.vibrate&&navigator.vibrate(15);
+  if(s.combo%5===0)$('mystery').style.display='block';
+ }else{s.combo=0;$('msg').textContent='❌ '+(cur.e==='future'?'Future':cur.e+'s')+' · '+cur.p+' — '+cur.w;beep(220);navigator.vibrate&&navigator.vibrate([40,40,40]);}
+ next();render();}
+function hint(){if(hinted||s.stamps<10)return;hinted=true;s.stamps-=10;
+ const wrong=[...document.querySelectorAll('#bins button')].filter(b=>b.dataset.era!==cur.e&&!b.disabled);
+ wrong[Math.floor(Math.random()*wrong.length)].disabled=true;
+ $('msg').textContent='👵 Grandma crossed out one wrong era. 奶奶划掉了一个错误年代。';beep(880);render();}
+function openMystery(){$('mystery').style.display='none';const bonus=25+Math.floor(Math.random()*75);s.stamps+=bonus;
+ $('msg').textContent='💌 '+STORIES[Math.floor(Math.random()*STORIES.length)]+' (+'+bonus+')';beep(980);render();}
+const UPGRADES=[
+ {id:'hands',name:'✋ Faster hands 更快的手',desc:'+1 stamp per correct guess',base:20,apply:()=>s.per++},
+ {id:'auto',name:'🤖 Auto-sorter 自动分拣机',desc:'+1 stamp/sec idle',base:60,apply:()=>s.auto++},
+ {id:'bag',name:'🎒 Bigger bag 大邮包',desc:'+2 stamps per correct guess',base:120,apply:()=>s.per+=2}];
+const cost=u=>Math.round(u.base*Math.pow(1.65,s.levels[u.id]));
 function buy(id){const u=UPGRADES.find(x=>x.id===id),c=cost(u);if(s.stamps<c)return;s.stamps-=c;s.levels[id]++;u.apply();beep(880);render();}
 function render(){$('stamps').textContent=Math.floor(s.stamps);$('combo').textContent='×'+(1+Math.min(s.combo,20)*.1).toFixed(1);
- $('perSec').textContent=s.auto+'/s';
+ $('right').textContent=s.right+'/'+s.total;$('hintbtn').disabled=hinted||s.stamps<10;
  $('shop').innerHTML=UPGRADES.map(u=>`<button ${s.stamps<cost(u)?'disabled':''} onclick="buy('${u.id}')"><span>${u.name} Lv.${s.levels[u.id]}<br><small>${u.desc}</small></span><span>🎟️ ${cost(u)}</span></button>`).join('');
- $('collection').innerHTML=s.collection.length?s.collection.map(x=>'💌 '+x).join('<br>'):'还没有拆到故事碎片。';save();}
+ $('passport').textContent=s.pass.length?s.pass.join(' · '):'No stamps yet — guess correctly to collect places.';save();}
 setInterval(()=>{if(s.auto){s.stamps+=s.auto;render()}},1000);
-newLetter();render();
+next();render();
 </script></body></html>

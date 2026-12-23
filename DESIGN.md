@@ -31,3 +31,12 @@ Match-3, water sort, screw puzzles, merge-restaurant, zombie tower defense, Thre
 ## AI workflow (per the article)
 AI drafts: level/letter content, story fragments, economy simulations, code.
 Human decides: art direction (warm paper, postmark reds), feel (timing, sound, vibration), final numbers after playtesting.
+
+## v0.2 — guessing + world (Dec 23, 2026 playtest)
+Evon's playtest verdict: guessing the era from clues is more fun than matching a visible stamp, and the clue bank should be international — geography + history.
+- Core verb changed: stamp year is smudged out; the letter's clue (event, invention, fashion, place-name, daily life) pins era + place. Explanation after every guess teaches the fact.
+- Era × region matrix: China bank for WeChat, world bank for App Store, one engine, content packs per market.
+- Passport meta: correct guesses collect place stamps; unlock routes (China → Japan → Europe → Americas → world).
+- Hints as upgrades/ads: "Ask Grandma" removes one wrong era (10 stamps in prototype; rewarded-ad slot on WeChat).
+- Daily World Letter: one shared clue/day for family score comparison in WeChat.
+- Fact pipeline: every clue carries era + place + year in its explanation; AI drafts, human verifies year/place/source before shipping. Avoid disputed politics.
